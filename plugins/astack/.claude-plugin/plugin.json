@@ -1,0 +1,10 @@
+{
+  "name": "astack",
+  "version": "0.1.0",
+  "description": "pstack's 24 principles applied to the rest of your life: trading, content, notes, planning, money. Framework only; your specifics live in a private profile at ~/.astack/.",
+  "author": { "name": "Aaron Liew" },
+  "homepage": "https://github.com/aaronliewsw/astack",
+  "repository": "https://github.com/aaronliewsw/astack",
+  "license": "MIT",
+  "keywords": ["astack", "pstack", "principles", "personal", "playbooks"]
+}
