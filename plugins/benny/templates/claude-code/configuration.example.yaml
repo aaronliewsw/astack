@@ -1,0 +1,85 @@
+# benny configuration for Claude Code routines.
+# Copy to config/benny/configuration.yaml in your benny config repo (a small dedicated repository, see SETUP.md)
+# and fill every NEEDS_INPUT.
+# No secrets belong here. Both routines fail closed while any required value is NEEDS_INPUT.
+schema_version: 1
+
+automations:
+  triage_name: "benny-triage"
+  reproduce_name: "benny-reproduce"
+
+slack:
+  workspace_url: "NEEDS_INPUT"            # your Slack workspace, e.g. https://<workspace>.slack.com, for permalinks
+  source_channel_id: "NEEDS_INPUT"        # your Slack channel where people post bug reports; start with a private test channel
+  operations_channel_id: ""               # optional; empty keeps repro status in the routine run log only
+  triage_identity_user_id: "NEEDS_INPUT"  # the Slack user the claude.ai connector posts as (the person who connected it)
+  lookback_hours: 24                      # older top-level reports are never triaged
+  max_reports_per_run: 5
+  signature_line: "- benny (automated)"   # the last line of every post; pick text you never end your own messages with
+  allow_source_root_posts: false
+  allow_worker_slack_writes: false
+
+repository:
+  url: "NEEDS_INPUT"                      # the one repository benny may reproduce and fix in, e.g. https://github.com/<owner>/<repo>
+  default_branch: "main"                  # the target repository's default branch
+  pull_request_url_format: "https://github.com/{owner}/{repo}/pull/{number}"
+  draft_only: true
+  never_merge: true
+
+tracker:
+  type: "github"                          # github (gh issue on repository.url) or the name of a tracker with a claude.ai connector
+  notes_path: ""                          # required unless type is github, e.g. config/benny/tracker.md (see the adapter)
+  labels:                                 # must already exist in the tracker; benny never creates labels
+    bug: "bug"
+    performance: "performance"
+    intake: "benny"
+    needs_repro: "needs-repro"
+  status: "open"                          # the intake status new issues start in
+  default_severity: "medium"              # used only by trackers that have a severity field
+  require_compensation_action: true       # github: close as "not planned"; other trackers: see notes_path
+
+routing:
+  map_path: ""                            # optional, e.g. config/benny/routing.md
+  owner_pings_default: false
+  allow_feature_owner_ping: false
+  allow_confirmed_regression_author_ping: false
+
+control:
+  skill_name: "control-ui"                # cursor-team-kit control-ui, Playwright inside the routine
+  skill_path: "plugins/cursor-team-kit/skills/control-ui/SKILL.md"
+  feature_map_path: "NEEDS_INPUT"         # e.g. config/benny/feature-map.md
+  environment: "NEEDS_INPUT"              # a safe test environment, never production with real money or real accounts
+  artifact_directory: "/tmp/benny-artifacts"
+  artifact_retention_hours: 24
+
+verdict_markers:
+  bug: "[benny:bug]"
+  performance: "[benny:performance]"
+  other: "[benny:other]"
+  reproduced: "[benny:reproduced]"
+  tracker_attribute: "tracker"
+
+# Slack reaction names (the connector takes names, not Unicode).
+status_emoji:
+  seen: "eyes"
+  reproducing: "mag"
+  reproduced: "white_check_mark"
+  could_not_reproduce: "white_circle"
+  blocked: "no_entry"
+  fixing: "hammer_and_wrench"
+  fix_failed: "x"
+  pull_request_opened: "link"
+
+budgets:
+  routine_cron_triage: "0 * * * *"        # UTC; hourly is the routine minimum
+  routine_cron_reproduce: "30 * * * *"
+  run_minutes: 45                         # each run ends well before the next hourly run starts
+  repro_minutes: 40                       # a repro is claimed only if this fits in what is left of run_minutes
+  rejection_window_minutes: 60            # at least one poll interval
+  fix_minutes: 45                         # likewise for a fix
+
+models:
+  triage: "opus"
+  reproduce: "opus"
+  code: "opus"
+  media_review: "opus"
